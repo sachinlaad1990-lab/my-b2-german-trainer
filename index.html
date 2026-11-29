@@ -611,6 +611,7 @@ button>.ui-icon,h2>.ui-icon,summary>.ui-icon{width:18px;height:18px;vertical-ali
 <script src="smart-grammar-v80.js?v=9.1.0"></script>
 <script src="top-nouns-v90-data.js?v=9.0.3"></script>
 <script src="mnemonic-engine-v45.js?v=4.6.0"></script>
+<script src="book-vocab-2026.js?v=1.0.0"></script>
 <script>
 
 const STORAGE_KEY = 'deutschB2BerufWords_v1';
@@ -631,7 +632,24 @@ let cloudSyncTimer = null;
 let cloudSyncRunning = false;
 let cloudSyncPending = false;
 
-let words=loadWords(), flashIndex=0, flashDeckIndex=0, flashRevealed=false, quizCurrent=null, quizAnswered=false, quizCorrect=0, quizAnsweredCount=0;
+function loadBookVocabulary(){
+ const book=window.B2BOOK_WORDS||[];
+ if(!book.length)return loadWords();
+ const existing=loadWords();
+ const normalize=s=>String(s||'').trim().toLocaleLowerCase('de-DE').replace(/^(der|die|das)\\s+/,'');
+ const known=new Set(existing.map(w=>normalize(w.german)));
+ let added=0;
+ for(const entry of book){
+  if(known.has(normalize(entry.german)))continue;
+  const match=entry.german.match(/^(der|die|das)\\s+(.+)$/);
+  const german=match?match[2]:entry.german;
+  existing.push({id:'book2026_'+entry.page+'_'+added,german,english:entry.english,article:match?match[1]:'',category:'B2 Beruflich · Buch S. '+entry.page,notes:'Quelle: B2 Beruflich Wortschatz, Seite '+entry.page,level:'B2',example:'',translation:'',grammar:'',wordType:match?'noun':'',plural:'',prateritum:'',partizip:'',auxiliary:'',bookmarked:false,difficult:false,learned:false,createdAt:'2026-11-29T00:00:00.000Z'});
+  known.add(normalize(entry.german));added++;
+ }
+ if(added)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(existing))}catch(e){console.warn('Book vocabulary could not be saved',e)}
+ return existing;
+}
+let words=loadBookVocabulary(), flashIndex=0, flashDeckIndex=0, flashRevealed=false, quizCurrent=null, quizAnswered=false, quizCorrect=0, quizAnsweredCount=0;
 let deckOrder=loadDeckOrder(), listOrder=[];
 const V4_VOCAB_DECK_KEY="deutschB2VocabDeck_v4",V4_FLASH_DECK_KEY="deutschB2FlashDeck_v4",V4_FLASH_CARD_KEY="deutschB2FlashCard_v4";
 const v4Index=k=>{try{return Math.max(0,Number(localStorage.getItem(k))||0)}catch(e){return 0}};
