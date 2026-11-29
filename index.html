@@ -1128,6 +1128,10 @@ function renderList() {
  const normalizeBookKey=value=>String(value||'').trim().toLocaleLowerCase('de-DE').replace(/^(der|die|das)\s+/u,'').replace(/\s+/g,' ');
  const bookKeys=new Set((window.B2BOOK_WORDS||[]).map(entry=>normalizeBookKey(entry.german)));
  const isBookWord=w=>bookKeys.has(normalizeBookKey(w.german));
+ const bookOriginalCount=words.filter(w=>isBookWord(w)&&!String(w.id||'').startsWith('book2026_')).length;
+ const bookImportedCount=words.filter(w=>isBookWord(w)&&String(w.id||'').startsWith('book2026_')).length;
+ const bookCountText='Book: '+bookOriginalCount+' already present · '+bookImportedCount+' imported';
+
  let filtered=words.filter(w=>{
   const text=[w.german,w.english,w.category,w.example,w.translation,w.grammar,w.article,w.pronunciation,w.notes].join(' ').toLowerCase();
   return (!q||text.includes(q))&&(!v4StatsView||v4StatPredicates[v4StatsView](w))&&(f==='all'||(f==='book2026'&&isBookWord(w))||(f==='bookmarked'&&w.bookmarked)||(f==='exam'&&w.examBookmark)||(f==='azeez'&&w.azeezSuggestion)||(f==='difficult'&&w.difficult)||(f==='learned'&&w.learned)||(f==='unlearned'&&!w.learned));
@@ -1155,7 +1159,7 @@ function renderList() {
  selector.disabled=!!v4StatsView||f==='book2026'||!!q;
  document.getElementById('v4VocabPrev').disabled=!!v4StatsView||f==='book2026'||!!q||v4VocabDeckIndex===0;
  document.getElementById('v4VocabNext').disabled=!!v4StatsView||f==='book2026'||!!q||v4VocabDeckIndex>=decks.length-1;
- document.getElementById('v4VocabStatus').textContent=(q||f==='book2026')?filtered.length+' matching word(s) across all decks':v4StatsView?'Filtered results from all fixed decks':decks.length?'Deck '+(v4VocabDeckIndex+1)+' of '+decks.length:'No decks yet';
+ document.getElementById('v4VocabStatus').textContent=f==='book2026'?bookCountText+' · '+filtered.length+' matching':q?filtered.length+' matching word(s) across all decks':v4StatsView?'Filtered results from all fixed decks':decks.length?'Deck '+(v4VocabDeckIndex+1)+' of '+decks.length:'No decks yet';
  if(!decks.length){el.innerHTML='<div class="v4-empty">Add or import your first vocabulary word.</div>';return;}
  const visibleDecks=(v4StatsView||f==='book2026'||!!q)?decks.filter(d=>d.words.length):decks.filter(d=>d.number===v4VocabDeckIndex+1);
  if(!visibleDecks.length){
