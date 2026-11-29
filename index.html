@@ -346,7 +346,7 @@ button>.ui-icon,h2>.ui-icon,summary>.ui-icon{width:18px;height:18px;vertical-ali
       </form>
     </div>
     <div class="panel" style="margin-top:14px">
-      <div class="row"><div><h2 style="margin:0">Your vocabulary</h2><p class="muted small" style="margin:4px 0 0">Stable 20-word decks. Word positions stay fixed even when you filter or reopen the app.</p></div><div><label for="search">Search</label><input id="search" placeholder="Search German, English, category…"></div><div><label for="filter">Show</label><select id="filter"><option value="all">All words</option><option value="bookmarked">All bookmarks</option><option value="exam">For exam</option><option value="azeez">Azeez suggestion</option><option value="difficult">Need practice</option><option value="learned">Learned</option><option value="unlearned">Not learned yet</option><option value="topnouns">Top 300 Nouns</option></select></div></div>
+      <div class="row"><div><h2 style="margin:0">Your vocabulary</h2><p class="muted small" style="margin:4px 0 0">Stable 20-word decks. Word positions stay fixed even when you filter or reopen the app.</p></div><div><label for="search">Search</label><input id="search" placeholder="Search German, English, category…"></div><div><label for="filter">Show</label><select id="filter"><option value="all">All words</option><option value="book2026">📘 New book vocabulary (2026)</option><option value="bookmarked">All bookmarks</option><option value="exam">For exam</option><option value="azeez">Azeez suggestion</option><option value="difficult">Need practice</option><option value="learned">Learned</option><option value="unlearned">Not learned yet</option><option value="topnouns">Top 300 Nouns</option></select></div></div>
       <div class="v4-vocab-toolbar"><div class="v4-nav"><button id="v4VocabPrev" type="button">← Previous deck</button><label for="v4VocabSelect">Vocabulary deck <select id="v4VocabSelect"></select></label><button id="v4VocabNext" class="primary" type="button">Next deck →</button><span id="v4VocabStatus" class="v4-nav-status"></span></div></div><div id="v4StatResultsBar" class="v4-stat-results hidden" role="status" aria-live="polite"><span id="v4StatResultsLabel"></span><button type="button" id="v4StatClear" class="secondary">← Back to fixed decks</button></div><div id="wordList" class="wordlist"></div>
     </div>
   </section>
@@ -1123,7 +1123,7 @@ function renderList() {
  const f=document.getElementById('filter').value;
  let filtered=words.filter(w=>{
   const text=[w.german,w.english,w.category,w.example,w.translation,w.grammar,w.article,w.pronunciation,w.notes].join(' ').toLowerCase();
-  return (!q||text.includes(q))&&(!v4StatsView||v4StatPredicates[v4StatsView](w))&&(f==='all'||(f==='bookmarked'&&w.bookmarked)||(f==='exam'&&w.examBookmark)||(f==='azeez'&&w.azeezSuggestion)||(f==='difficult'&&w.difficult)||(f==='learned'&&w.learned)||(f==='unlearned'&&!w.learned));
+  return (!q||text.includes(q))&&(!v4StatsView||v4StatPredicates[v4StatsView](w))&&(f==='all'||(f==='book2026'&&String(w.id||'').startsWith('book2026_'))||(f==='bookmarked'&&w.bookmarked)||(f==='exam'&&w.examBookmark)||(f==='azeez'&&w.azeezSuggestion)||(f==='difficult'&&w.difficult)||(f==='learned'&&w.learned)||(f==='unlearned'&&!w.learned));
  });
  const orderMap=new Map(listOrder.map((id,index)=>[id,index]));
  filtered.sort((a,b)=>(orderMap.get(a.id)??999999)-(orderMap.get(b.id)??999999));
@@ -1145,12 +1145,12 @@ function renderList() {
  const selector=document.getElementById('v4VocabSelect');
  selector.innerHTML=decks.map((d,i)=>'<option value="'+i+'">Deck '+(i+1)+'</option>').join('');
  selector.value=String(v4VocabDeckIndex);
- selector.disabled=!!v4StatsView;
- document.getElementById('v4VocabPrev').disabled=!!v4StatsView||v4VocabDeckIndex===0;
- document.getElementById('v4VocabNext').disabled=!!v4StatsView||v4VocabDeckIndex>=decks.length-1;
+ selector.disabled=!!v4StatsView||f==='book2026';
+ document.getElementById('v4VocabPrev').disabled=!!v4StatsView||f==='book2026'||v4VocabDeckIndex===0;
+ document.getElementById('v4VocabNext').disabled=!!v4StatsView||f==='book2026'||v4VocabDeckIndex>=decks.length-1;
  document.getElementById('v4VocabStatus').textContent=v4StatsView?'Filtered results from all fixed decks':decks.length?'Deck '+(v4VocabDeckIndex+1)+' of '+decks.length:'No decks yet';
  if(!decks.length){el.innerHTML='<div class="v4-empty">Add or import your first vocabulary word.</div>';return;}
- const visibleDecks=v4StatsView?decks.filter(d=>d.words.length):decks.filter(d=>d.number===v4VocabDeckIndex+1);
+ const visibleDecks=(v4StatsView||f==='book2026')?decks.filter(d=>d.words.length):decks.filter(d=>d.number===v4VocabDeckIndex+1);
  if(!visibleDecks.length){
   el.innerHTML='<div class="v4-empty">There are no words in this category yet. Choose another statistic or return to your fixed decks.</div>';
   return;
