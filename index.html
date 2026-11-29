@@ -634,20 +634,46 @@ let cloudSyncPending = false;
 
 function loadBookVocabulary(){
  const book=window.B2BOOK_WORDS||[];
- if(!book.length)return loadWords();
  const existing=loadWords();
- const normalize=s=>String(s||'').trim().toLocaleLowerCase('de-DE').replace(/^(der|die|das)\\s+/,'');
- const known=new Set(existing.map(w=>normalize(w.german)));
+ if(!book.length)return existing;
+ // Match nouns whether the article is embedded in german or stored separately.
+ const normalize=value=>String(value||'').normalize('NFC').trim().toLocaleLowerCase('de-DE')
+   .replace(/^(der|die|das)\s+/u,'').replace(/\s+/g,' ');
+ const key=w=>normalize(w.german);
+ const seen=new Map();
+ const result=[];
+ let changed=false;
+ // Prefer the learner's original record (and its progress) over imported book copies.
+ const sorted=[...existing.filter(w=>!String(w.id||'').startsWith('book2026_')),
+               ...existing.filter(w=>String(w.id||'').startsWith('book2026_'))];
+ for(const word of sorted){
+   const k=key(word);
+   if(!k){result.push(word);continue;}
+   if(!seen.has(k)){seen.set(k,word);result.push(word);continue;}
+   const prior=seen.get(k);
+   // Only collapse duplicates involving our imported book entries; leave other user data untouched.
+   if(!String(word.id||'').startsWith('book2026_') && !String(prior.id||'').startsWith('book2026_')){
+     result.push(word);continue;
+   }
+   for(const field of ['english','example','translation','grammar','notes','plural','prateritum','partizip','auxiliary']){
+     if(!prior[field] && word[field])prior[field]=word[field];
+   }
+   for(const flag of ['learned','bookmarked','difficult','examBookmark']){
+     if(word[flag] && !prior[flag])prior[flag]=true;
+   }
+   changed=true;
+ }
  let added=0;
  for(const entry of book){
-  if(known.has(normalize(entry.german)))continue;
-  const match=entry.german.match(/^(der|die|das)\\s+(.+)$/);
-  const german=match?match[2]:entry.german;
-  existing.push({id:'book2026_'+entry.page+'_'+added,german,english:entry.english,article:match?match[1]:'',category:'B2 Beruflich · Buch S. '+entry.page,notes:'Quelle: B2 Beruflich Wortschatz, Seite '+entry.page,level:'B2',example:'',translation:'',grammar:'',wordType:match?'noun':'',plural:'',prateritum:'',partizip:'',auxiliary:'',bookmarked:false,difficult:false,learned:false,createdAt:'2026-11-29T00:00:00.000Z'});
-  known.add(normalize(entry.german));added++;
+   const k=normalize(entry.german);
+   if(!k||seen.has(k))continue;
+   const match=entry.german.match(/^(der|die|das)\s+(.+)$/u);
+   const german=match?match[2]:entry.german;
+   const word={id:'book2026_'+entry.page+'_'+added,german,english:entry.english,article:match?match[1]:'',category:'B2 Beruflich · Buch S. '+entry.page,notes:'Quelle: B2 Beruflich Wortschatz, Seite '+entry.page,level:'B2',example:'',translation:'',grammar:'',wordType:match?'noun':'',plural:'',prateritum:'',partizip:'',auxiliary:'',bookmarked:false,difficult:false,learned:false,createdAt:'2026-11-29T00:00:00.000Z'};
+   result.push(word);seen.set(k,word);added++;changed=true;
  }
- if(added)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(existing))}catch(e){console.warn('Book vocabulary could not be saved',e)}
- return existing;
+ if(changed)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(result))}catch(e){console.warn('Book vocabulary could not be saved',e)}
+ return result;
 }
 let words=loadBookVocabulary(), flashIndex=0, flashDeckIndex=0, flashRevealed=false, quizCurrent=null, quizAnswered=false, quizCorrect=0, quizAnsweredCount=0;
 let deckOrder=loadDeckOrder(), listOrder=[];
