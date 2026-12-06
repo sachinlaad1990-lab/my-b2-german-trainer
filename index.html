@@ -213,6 +213,7 @@ button>.ui-icon,h2>.ui-icon,summary>.ui-icon{width:18px;height:18px;vertical-ali
         <button class="tab" data-tab="quiz"><svg class="ui-icon" aria-hidden="true"><use href="#icon-brain"></use></svg><span>Quiz</span></button>
         <button class="tab" data-tab="everyday"><svg class="ui-icon" aria-hidden="true"><use href="#icon-messages-square"></use></svg><span>Everyday German</span></button>
         <button class="tab" data-tab="spokenGerman"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mic"></use></svg><span>Spoken German</span></button>
+        <button class="tab" data-tab="verbNomen"><svg class="ui-icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span>Verb-Nomen</span></button>
         <button class="tab" data-tab="import"><svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-left-right"></use></svg><span>Import / Export</span></button>
         <button class="tab" data-tab="settings"><svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"></use></svg><span>Settings</span></button>
         <button class="tab hidden" data-tab="grammarTrainer" aria-hidden="true" tabindex="-1"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pen-line"></use></svg><span>Grammar Trainer (future)</span></button>
@@ -455,6 +456,53 @@ button>.ui-icon,h2>.ui-icon,summary>.ui-icon{width:18px;height:18px;vertical-ali
     </div>
     <div class="panel" style="margin-top:14px"><h2>Suggested spreadsheet columns</h2><p class="small">ID, Category, German, English, Example, Translation, Article, Pronunciation, Importance, Bookmarked, Difficult, Learned</p></div>
   </section>
+<section id="verbNomen" class="view hidden">
+  <div class="panel">
+    <h2>Verb-Nomen-Verbindungen · B2 Flashcards</h2>
+    <p class="muted small">Learn 200 useful noun–verb combinations with English meanings and practical example sentences. Your progress in this section is stored separately from your other vocabulary.</p>
+    <div class="vn-stats">
+      <div class="vn-stat"><strong id="vnTotal">200</strong><span>Total cards</span></div>
+      <div class="vn-stat"><strong id="vnLearned">0</strong><span>Learned</span></div>
+      <div class="vn-stat"><strong id="vnRemaining">200</strong><span>Remaining</span></div>
+    </div>
+    <div class="vn-progress"><div id="vnProgressBar"></div></div>
+    <div class="row"><span id="vnProgressText" class="small muted">0 of 200 marked learned</span><button type="button" id="vnReset" class="fit danger">Reset Verb-Nomen progress</button></div>
+    <div class="vn-filters" style="margin-top:16px">
+      <label>Search expressions<input id="vnSearch" type="search" placeholder="Search German, English or example…"></label>
+      <label>Category<select id="vnCategory"><option value="all">All categories</option></select></label>
+      <label>Progress<select id="vnStatusFilter"><option value="all">All cards</option><option value="new">New</option><option value="learned">Learned</option><option value="difficult">Need practice</option></select></label>
+    </div>
+    <div class="vn-card panel" id="vnCard">
+      <div class="row"><span id="vnCategoryLabel" class="vn-category">Arbeit</span><span id="vnCardNumber" class="small muted">Card 1</span></div>
+      <div class="vn-term" id="vnTerm">eine Entscheidung treffen</div>
+      <div class="row" style="justify-content:center"><span id="vnCardState" class="small muted">New</span><span id="vnPosition" class="small muted">1 / 200</span></div>
+      <div class="vn-actions">
+        <button type="button" id="vnSpeakTerm">Hear expression</button>
+        <button type="button" id="vnSpeakExample">Hear example</button>
+      </div>
+      <div id="vnAnswer" class="vn-answer hidden">
+        <p><strong>Meaning:</strong> <span id="vnMeaning"></span></p>
+        <p><strong>Example:</strong></p><p id="vnExample" class="vn-example"></p>
+        <p><strong>Translation:</strong> <span id="vnTranslation"></span></p>
+      </div>
+      <div class="vn-actions">
+        <button type="button" id="vnReveal" class="primary">Show meaning &amp; example</button>
+      </div>
+      <div class="vn-actions">
+        <button type="button" id="vnLearnedBtn" class="secondary">Mark learned ✓</button>
+        <button type="button" id="vnDifficultBtn">Need practice ↻</button>
+      </div>
+      <div class="vn-nav">
+        <button type="button" id="vnPrev">← Previous</button>
+        <button type="button" id="vnShuffle">Shuffle</button>
+        <button type="button" id="vnNext" class="primary">Next →</button>
+      </div>
+      <p id="vnStatus" class="vn-state" aria-live="polite">Try to remember the meaning before revealing the answer.</p>
+    </div>
+    <div id="vnEmpty" class="empty hidden" style="margin-top:18px">No cards match your search or filters. Try changing the filters.</div>
+    <p class="small muted" style="text-align:center;margin-top:12px"><span id="vnDifficult">0</span> cards marked “Need practice”. Progress is saved on this device and does not change your existing vocabulary decks.</p>
+  </div>
+</section>
 <section id="verbTrainer" class="view hidden"></section>
 <section id="settings" class="view hidden">
   <div class="panel"><h2>⚙️ Settings</h2><p class="muted small">Personalize your app, manage your account, and reset progress here. Your study screens stay distraction-free.</p></div>
@@ -1879,6 +1927,8 @@ renderAll();
 <script src="split-study-v49.js?v=7.2.0"></script>
 <script src="verb-examples-v53.js?v=6.0.0"></script>
 <script src="verb-trainer-v51.js?v=8.0.0"></script>
+<script src="verb-nomen-data-v1.js?v=1.0.0"></script>
+<script src="verb-nomen-ui-v1.js?v=1.0.0"></script>
 <script src="ui-enhancements-v55.js?v=5.5.0"></script>
 <script src="spoken-german-v67.js?v=6.7.0"></script>
 <script src="release-v60.js?v=6.0.0"></script>
